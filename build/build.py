@@ -697,8 +697,13 @@ def creative_work_json_ld(
         }
     )
 
+
 def format_tag_label(tag: str) -> str:
     return tag.replace("-", " ")
+
+
+def format_category_label(category: str) -> str:
+    return " ".join(word[:1].upper() + word[1:] for word in category.replace("-", " ").split())
 
 
 def slugify(value: str) -> str:
@@ -750,7 +755,7 @@ def nav_items(
     items = [("Home", site_href("/"), "home")]
 
     for post_type in collect_types(posts or []):
-        label = post_type
+        label = format_category_label(post_type)
         href = site_href(f"/tags/{quote(tag_slug(post_type))}")
         items.append((label, href, f"type:{slugify(post_type)}"))
 
@@ -931,13 +936,16 @@ def build_index_page(
 
 
 def build_tag_page(tag: str, posts: list[Post], tags: list[str], pages: list[Page] | None = None) -> str:
+    normalized_tag = tag.lower()
     matching = sort_for_index(
         post
         for post in posts
-        if tag in post.tags or post.post_type == tag or tag in post.media
+        if any(normalized_tag == item.lower() for item in post.tags)
+        or post.post_type.lower() == normalized_tag
+        or any(normalized_tag == item.lower() for item in post.media)
     )
-    label = format_tag_label(tag)
-    body = f'    <h1 class="page-title">#{escape(tag)}</h1>\n{thumbnail_grid(matching)}'
+    label = format_category_label(tag)
+    body = f'    <h1 class="page-title">#{escape(label)}</h1>\n{thumbnail_grid(matching)}'
     canonical_path = f"tags/{quote(tag_slug(tag))}"
     canonical = canonical_url(canonical_path)
     return page_shell(
