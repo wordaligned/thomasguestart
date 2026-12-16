@@ -4,3 +4,4 @@ build/notes/
 *~
 __pycache__/
 build/video/
+build/products.out.json

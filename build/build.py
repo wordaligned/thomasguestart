@@ -28,6 +28,7 @@ IMAGES_DIR = ROOT / "images"
 PAGES_DIR = BUILD_DIR / "pages"
 STATIC_DIR = ROOT / "static"
 STATE_FILE = ROOT / ".build-state.json"
+PRODUCTS_FILE = BUILD_DIR / "products.json"
 
 SITE_NAME = "thomasguest.art"
 SITE_URL = "https://thomasguest.art"
@@ -45,6 +46,7 @@ INLINE_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(/images/([^)]+)\)")
 PROSE_IMG_RE = re.compile(r'<img([^>]*?\s)src="/images/([^"]+)"([^>]*)>', re.IGNORECASE)
 VIDEO_MACRO_RE = re.compile(r"\[\[VIDEO\]\]")
 YOUTUBE_MACRO_RE = re.compile(r"\[\[YOUTUBE\s+(https?://[^\s\]]+)\]\]")
+STRIPE_HEADER_RE = re.compile(r'^([^\s]+)(?:\s+"([^"]*)")?$')
 
 THUMB_MAX = 420
 DETAIL_MAX = 1400
@@ -71,12 +73,27 @@ class Post:
     source_path: Path
     content_hash: str
     etsy_listing_id: str | None = None
+    stripe_payment_url: str | None = None
+    stripe_button_label: str | None = None
+    products: list[dict] | None = None
 
     @property
     def etsy_url(self) -> str | None:
         if not self.etsy_listing_id:
             return None
-        return f"https://thomasguestart.etsy.com/listing/{self.etsy_listing_id.strip()}"
+        return f"https://www.etsy.com/listing/{self.etsy_listing_id.strip()}"
+    
+    @property
+    def purchase_url(self) -> str | None:
+        return self.stripe_payment_url or self.etsy_url
+
+    @property
+    def purchase_label(self) -> str:
+        if self.stripe_button_label:
+            return self.stripe_button_label
+        if self.stripe_payment_url:
+            return "Buy"
+        return "Buy on Etsy"
 
 
 @dataclass
@@ -92,7 +109,11 @@ class Page:
 
 
 def read_text(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    data = path.read_bytes()
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("windows-1252")
 
 
 def write_text(path: Path, content: str) -> None:
@@ -108,6 +129,16 @@ def read_json(path: Path) -> dict:
 
 def write_json(path: Path, data: dict) -> None:
     write_text(path, json.dumps(data, indent=2, sort_keys=True) + "\n")
+
+
+def products_for_slug(slug: str) -> list[dict]:
+    catalog = read_json(PRODUCTS_FILE)
+    return [
+        product
+        for product in catalog.get("products", [])
+        if product.get("slug") == slug
+        and product.get("payment_link_url")
+    ]
 
 
 def content_hash(text: str) -> str:
@@ -380,6 +411,16 @@ def parse_post(path: Path) -> Post:
     if "etsy" in header:
         etsy_listing_id = header["etsy"].strip() or None
 
+    stripe_payment_url = None
+    stripe_button_label = None
+    if "stripe" in header:
+        stripe_value = header["stripe"].strip()
+        stripe_match = STRIPE_HEADER_RE.match(stripe_value)
+        if not stripe_match:
+            raise ValueError(f"Post '{slug}' has an invalid Stripe header")
+        stripe_payment_url = stripe_match.group(1)
+        stripe_button_label = stripe_match.group(2)
+
     body_html = markdown.markdown(
         body_md,
         extensions=["extra", "smarty"],
@@ -406,6 +447,9 @@ def parse_post(path: Path) -> Post:
         source_path=path,
         content_hash=content_hash(raw),
         etsy_listing_id=etsy_listing_id,
+        stripe_payment_url=stripe_payment_url,
+        stripe_button_label=stripe_button_label,
+        products=products_for_slug(slug),
     )
 
 
@@ -971,13 +1015,44 @@ def build_post_page(
 ) -> str:
     image = site_href(f"/images/{post.slug}.jpg")
     image_mobile = site_href(f"/images/{post.slug}-mobile.jpg")
-    etsy_button = ""
-    if post.etsy_url:
-        etsy_button = (
+    purchase_buttons: list[str] = []
+    edition_facts: list[str] = []
+    products = post.products or []
+
+    for product in products:
+        name = str(product.get("name", "")).strip()
+        price = str(product.get("price", "")).strip()
+        payment_url = str(product.get("payment_link_url", "")).strip()
+        if not name or not price or not payment_url:
+            continue
+
+        edition = product.get("edition")
+        available = product.get("available")
+        if edition is not None and available is not None:
+            edition_facts.append(
+                f"          <dt>Edition</dt>\n"
+                f"          <dd>{escape(str(edition))}, {escape(str(available))} available</dd>"
+            )
+            label = f"Buy {name} for £{price}, free UK postage, {available} available"
+        else:
+            label = f"Buy {name} for £{price}, free UK postage"
+
+        purchase_buttons.append(
             f'<p class="artwork__etsy-wrap">'
-            f'<a class="artwork__etsy-button" href="{escape(post.etsy_url)}" rel="noopener noreferrer" target="_blank">'
-            f'Buy on Etsy</a></p>'
+            f'<a class="artwork__etsy-button" href="{escape(payment_url)}" rel="noopener noreferrer" target="_blank">'
+            f'{escape(label)}</a></p>'
         )
+
+    if not purchase_buttons:
+        if post.purchase_url:
+            purchase_buttons.append(
+                f'<p class="artwork__etsy-wrap">'
+                f'<a class="artwork__etsy-button" href="{escape(post.purchase_url)}" rel="noopener noreferrer" target="_blank">'
+                f'{escape(post.purchase_label)}</a></p>'
+            )
+
+    purchase_button = "\n        ".join(purchase_buttons)
+    edition_facts_html = "\n".join(dict.fromkeys(edition_facts))
     facet_links: list[str] = []
     seen_facets: set[str] = set()
     for facet in [post.post_type, *post.media, *post.tags]:
@@ -985,9 +1060,7 @@ def build_post_page(
         if key in seen_facets:
             continue
         seen_facets.add(key)
-        facet_links.append(
-            f'<li><a href="{site_href(f"/tags/{quote(key)}")}">{escape(format_tag_label(facet))}</a></li>'
-        )
+        facet_links.append(f'<li><a href="{site_href(f"/tags/{quote(key)}")}">{escape(format_tag_label(facet))}</a></li>')
     tag_links = "\n          ".join(facet_links)
     body = f"""    <article class="artwork">
       <figure class="artwork__media">
@@ -1007,8 +1080,9 @@ def build_post_page(
           <dd>{escape(post.size)}</dd>
           <dt>Date</dt>
           <dd>{escape(post.date)}</dd>
+          {edition_facts_html}
         </dl>
-        {etsy_button}
+        {purchase_button}
         <ul class="artwork__tags">
           {tag_links}
         </ul>

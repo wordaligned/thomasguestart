@@ -1,0 +1,38 @@
+{
+		"shipping":
+		[
+				{
+						"name": "Free UK postage",
+						"ID": "shr_1UnErOAkD74nOr3SI0RzDzfP"
+				},
+				{
+						"name": "First class tracked UK postage",
+								"ID": "shr_1UnEslAkD74nOr3SRclZ5u65"
+				}
+		],
+		"products":
+		[
+				{
+						"slug": "seagull-cards",
+						"product_ID": "prod_VodQqO1noq3dz5",
+						"name": "Squabbling seagulls greetings cards, set of 2",
+						"description": "Set of 2 hand printed greetings cards, featuring seagulls squabbling over crabs and ice creams. Black, red and brown ink on white card. A5 folded size, blank inside for your message. Envelopes included.",
+						"price": "10",
+						"price_ID": "price_1Un26cAUvPDqVOcjfwAPF5dB"
+				},
+				{
+						"slug": "oxwich-eel-cards",
+						"name": "Oxwich eel greetings cards, set of 2",
+						"description": "Set of 2 hand printed greetings cards featuring coiled conger eels. A6 folded size, blank inside for your message. Black and red ink on white card Envelopes included.",
+						"price": "7"
+				},
+				{
+						"slug": "canada-geese-tetrapak",
+						"name": "Canada Geese at the Pub on the Pond",
+						"description": "Limited edition drypoint tetrapak print featuring Canada Geese at the Pub on the Pond. Black ink on white paper",
+						"price": "40",
+						"edition": 8,
+						"available": 6
+				}
+		]
+}

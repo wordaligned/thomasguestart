@@ -1,0 +1,68 @@
+{
+    "shipping": [
+        {
+            "name": "Free UK postage",
+            "ID": "shr_1Un1ZhAUvPDqVOcjLKR4Irma"
+        },
+        {
+            "name": "First class tracked UK postage",
+            "ID": "shr_1Un1aiAUvPDqVOcjM0kfxhmj"
+        }
+    ],
+    "products": [
+        {
+            "slug": "seagull-cards",
+            "product_ID": "prod_VodQqO1noq3dz5",
+            "name": "Seagull cards, set of 2",
+            "description": "Set of 2 hand printed greetings cards, featuring seagulls squabbling over crabs and ice creams. Black, red and brown ink on white card. A5 folded size, blank inside for your message. Envelopes included.",
+            "price": "10",
+            "price_ID": "price_1Un26cAUvPDqVOcjfwAPF5dB",
+            "payment_link_ID": "plink_1UnFfCAUvPDqVOcjRjIySclp",
+            "payment_link_url": "https://buy.stripe.com/fZu28q84T31yaSydhigIo03"
+        },
+        {
+            "slug": "seagull-cards",
+            "name": "Seagull cards, set of 4",
+            "description": "Set of 4 hand printed greetings cards, featuring seagulls squabbling over crabs and ice creams. Black, red and brown ink on white card. A5 folded size, blank inside for your message. Envelopes included.",
+            "price": "16",
+            "image": "images/seagull-cards-set-of-4-mobile.jpg",
+            "product_ID": "prod_Vov7fEr2eKV9CI",
+            "price_ID": "price_1UnHHOAUvPDqVOcjspGPKRcS",
+            "payment_link_ID": "plink_1UnHHPAUvPDqVOcjM3FuWLJO",
+            "payment_link_url": "https://buy.stripe.com/bJedR870P0Tq2m23GIgIo08"
+        },
+        {
+            "slug": "oxwich-eel-cards",
+            "name": "Eel cards, set of 2",
+            "description": "Set of 2 hand printed greetings cards featuring coiled conger eels. A6 folded size, blank inside for your message. Black and red ink on white card Envelopes included.",
+            "price": "7",
+            "product_ID": "prod_VotSS0oCAwCHxM",
+            "price_ID": "price_1UnFfCAUvPDqVOcjsyOlsTvv",
+            "payment_link_ID": "plink_1UnFfDAUvPDqVOcjX18hjqjE",
+            "payment_link_url": "https://buy.stripe.com/3cIeVccl931y7Gm5OQgIo04"
+        },
+        {
+            "slug": "oxwich-eel-cards",
+            "name": "Eel cards, set of 4",
+            "description": "Set of 4 hand printed greetings cards featuring coiled conger eels. A6 folded size, blank inside for your message. Black and red ink on white card Envelopes included.",
+            "image": "images/oxwich-eel-cards-set-of-4-mobile.jpg",
+            "price": "12",
+            "product_ID": "prod_VouT4VXbxfaqoG",
+            "price_ID": "price_1UnGe8AUvPDqVOcj5bBiNe6A",
+            "payment_link_ID": "plink_1UnGe8AUvPDqVOcjms2Fah4Y",
+            "payment_link_url": "https://buy.stripe.com/00w8wOdpddGcd0G912gIo07"
+        },
+        {
+            "slug": "canada-geese-tetrapak",
+            "name": "Canada Geese tetrapak print",
+            "description": "Limited edition drypoint tetrapak print featuring Canada Geese at the Pub on the Pond. Black ink on white paper",
+            "price": "40",
+            "edition": 8,
+            "available": 6,
+            "product_ID": "prod_VotSTmdUEMnqDB",
+            "price_ID": "price_1UnFfEAUvPDqVOcjAbg5Mebg",
+            "payment_link_ID": "plink_1UnFfFAUvPDqVOcju693KXTa",
+            "payment_link_url": "https://buy.stripe.com/4gMcN4fxldGc3q6b9agIo05"
+        }
+    ]
+}

@@ -234,6 +234,29 @@ class BuildPagesTests(unittest.TestCase):
         self.assertEqual(post.etsy_listing_id, "123456789")
         self.assertEqual(post.etsy_url, "https://www.etsy.com/listing/123456789")
 
+    def test_parse_post_supports_stripe_payment_header(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            path = Path(tmp_dir) / "stripe-post"
+            path.write_text(
+                "Title: Cards\n"
+                "Type: cards\n"
+                "Media: card, ink\n"
+                "Size: A5\n"
+                "Date: 2026\n"
+                "Tags: cards, linocut\n"
+                "Stripe: https://buy.stripe.com/example \"Buy for £9, free UK postage\"\n"
+                "-----\n\n"
+                "Body",
+                encoding="utf-8",
+            )
+
+            post = build_script.parse_post(path)
+
+        self.assertEqual(post.stripe_payment_url, "https://buy.stripe.com/example")
+        self.assertEqual(post.purchase_url, "https://buy.stripe.com/example")
+        self.assertEqual(post.stripe_button_label, "Buy for £9, free UK postage")
+        self.assertEqual(post.purchase_label, "Buy for £9, free UK postage")
+
     def test_pin_script_supports_listing_mode(self) -> None:
         with patch.object(pin_script, "read_config", return_value={"access_token": "secret"}), \
              patch.object(pin_script, "list_pins", return_value=[{"id": "abc", "title": "Example", "link": "https://thomasguest.art/posts/example"}]):
@@ -344,6 +367,79 @@ class BuildPagesTests(unittest.TestCase):
         self.assertIn('href="https://www.etsy.com/listing/123456789"', html)
         self.assertIn('target="_blank"', html)
         self.assertIn('artwork__etsy-button', html)
+
+    def test_post_detail_page_renders_stripe_button(self) -> None:
+        post = build_script.Post(
+            slug="stripe-example",
+            title="Stripe Example",
+            post_type="Cards",
+            media=["Card"],
+            size="A5",
+            date="2026",
+            tags=["cards"],
+            pinned=None,
+            body_md="",
+            body_html="",
+            source_path=ROOT / "build" / "posts" / "stripe-example",
+            content_hash="abc",
+            stripe_payment_url="https://buy.stripe.com/example",
+            stripe_button_label="Buy for £9, free UK postage",
+        )
+
+        html = build_script.build_post_page(post, [], pages=[], posts=[post])
+
+        self.assertIn('href="https://buy.stripe.com/example"', html)
+        self.assertIn('>Buy for £9, free UK postage</a>', html)
+
+    def test_post_detail_page_renders_multiple_catalog_products(self) -> None:
+        post = build_script.Post(
+            slug="oxwich-eel-cards",
+            title="Oxwich Eel Cards",
+            post_type="Cards",
+            media=["Card"],
+            size="A6",
+            date="2026",
+            tags=["cards"],
+            pinned=None,
+            body_md="",
+            body_html="",
+            source_path=ROOT / "build" / "posts" / "oxwich-eel-cards",
+            content_hash="abc",
+            products=[
+                {"name": "Oxwich eel greetings cards, set of 2", "price": "7", "payment_link_url": "https://buy.stripe.com/set2"},
+                {"name": "Oxwich eel cards, set of 4", "price": "12", "payment_link_url": "https://buy.stripe.com/set4"},
+            ],
+        )
+
+        html = build_script.build_post_page(post, [], pages=[], posts=[post])
+
+        self.assertIn('href="https://buy.stripe.com/set2"', html)
+        self.assertIn('>Buy Oxwich eel greetings cards, set of 2 for £7, free UK postage</a>', html)
+        self.assertIn('href="https://buy.stripe.com/set4"', html)
+        self.assertIn('>Buy Oxwich eel cards, set of 4 for £12, free UK postage</a>', html)
+
+    def test_post_detail_page_renders_catalog_edition_availability(self) -> None:
+        post = build_script.Post(
+            slug="edition-example",
+            title="Edition Example",
+            post_type="Print",
+            media=["Tetrapak"],
+            size="10x10",
+            date="2026",
+            tags=["print"],
+            pinned=None,
+            body_md="",
+            body_html="",
+            source_path=ROOT / "build" / "posts" / "edition-example",
+            content_hash="abc",
+            products=[{"name": "Limited print", "price": "40", "edition": 8, "available": 6, "payment_link_url": "https://buy.stripe.com/edition"}],
+        )
+
+        html = build_script.build_post_page(post, [], pages=[], posts=[post])
+
+        self.assertIn("<dt>Edition</dt>", html)
+        self.assertIn("<dd>8, 6 available</dd>", html)
+        self.assertIn('>Buy Limited print for £40, free UK postage, 6 available</a>', html)
 
     def test_source_posts_use_type_and_media_headers(self) -> None:
         post_paths = sorted((ROOT / "build" / "posts").iterdir())
