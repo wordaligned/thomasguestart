@@ -31,6 +31,9 @@ STATE_FILE = ROOT / ".build-state.json"
 PRODUCTS_FILE = BUILD_DIR / "products.json"
 
 SITE_NAME = "thomasguest.art"
+SITE_HEADER_NAME = "Thomas Guest Art"
+SITE_HEADER_TAGLINE = "Original art, hand made in Swansea, for sale"
+FOOTER_NAME = "Thomas Guest | Artist and printmaker"
 SITE_URL = "https://thomasguest.art"
 AUTHOR_NAME = "Thomas Guest"
 AUTHOR_EMAIL = "thomas.guest@gmail.com"
@@ -869,10 +872,13 @@ def page_shell(
 <body>
   <header class="site-header">
     <div class="site-header__inner">
-      <a class="site-brand" href="{home_href}">
-        <img class="site-brand__avatar" src="{avatar}" srcset="{avatar} 1x, {avatar_2x} 2x" width="{AVATAR_SIZE}" height="{AVATAR_SIZE}" alt="Portrait of {escape(AUTHOR_NAME)}">
-        <span class="site-brand__name">{escape(SITE_NAME)}</span>
-      </a>
+      <div class="site-brand">
+        <a class="site-brand__home" href="{home_href}">
+          <img class="site-brand__avatar" src="{avatar}" srcset="{avatar} 1x, {avatar_2x} 2x" width="{AVATAR_SIZE}" height="{AVATAR_SIZE}" alt="Portrait of {escape(AUTHOR_NAME)}">
+          <span class="site-brand__name">{escape(SITE_HEADER_NAME)}</span>
+        </a>
+        <span class="site-brand__tagline">{escape(SITE_HEADER_TAGLINE)}</span>
+      </div>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Primary">
         <ul class="site-nav__list">
@@ -887,7 +893,7 @@ def page_shell(
     <footer class="site-footer">
         <div class="site-footer__inner">
             <div class="site-footer__identity">
-                <span class="site-footer__name">{escape(AUTHOR_NAME)}</span>
+                <span class="site-footer__name">{escape(FOOTER_NAME)}</span>
                 <a href="mailto:{escape(AUTHOR_EMAIL)}">{escape(AUTHOR_EMAIL)}</a>
             </div>
             <div class="site-footer__links">
