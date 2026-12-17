@@ -414,9 +414,9 @@ class BuildPagesTests(unittest.TestCase):
         html = build_script.build_post_page(post, [], pages=[], posts=[post])
 
         self.assertIn('href="https://buy.stripe.com/set2"', html)
-        self.assertIn('>Buy Oxwich eel greetings cards, set of 2 for £7, free UK postage</a>', html)
+        self.assertIn('>Buy Oxwich eel greetings cards, set of 2 · £7</a>', html)
         self.assertIn('href="https://buy.stripe.com/set4"', html)
-        self.assertIn('>Buy Oxwich eel cards, set of 4 for £12, free UK postage</a>', html)
+        self.assertIn('>Buy Oxwich eel cards, set of 4 · £12</a>', html)
 
     def test_post_detail_page_renders_catalog_edition_availability(self) -> None:
         post = build_script.Post(
@@ -439,7 +439,7 @@ class BuildPagesTests(unittest.TestCase):
 
         self.assertIn("<dt>Edition</dt>", html)
         self.assertIn("<dd>8, 6 available</dd>", html)
-        self.assertIn('>Buy Limited print for £40, free UK postage, 6 available</a>', html)
+        self.assertIn('>Buy Limited print · £40 · 6 available</a>', html)
 
     def test_source_posts_use_type_and_media_headers(self) -> None:
         post_paths = sorted((ROOT / "build" / "posts").iterdir())

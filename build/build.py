@@ -1039,9 +1039,9 @@ def build_post_page(
                 f"          <dt>Edition</dt>\n"
                 f"          <dd>{escape(str(edition))}, {escape(str(available))} available</dd>"
             )
-            label = f"Buy {name} for £{price}, free UK postage, {available} available"
+            label = f"Buy {name} · £{price} · {available} available"
         else:
-            label = f"Buy {name} for £{price}, free UK postage"
+            label = f"Buy {name} · £{price}"
 
         purchase_buttons.append(
             f'<p class="artwork__etsy-wrap">'
