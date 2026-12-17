@@ -1059,6 +1059,15 @@ def build_post_page(
 
     purchase_button = "\n        ".join(purchase_buttons)
     edition_facts_html = "\n".join(dict.fromkeys(edition_facts))
+    stripe_note = ""
+    if (products and purchase_buttons) or post.stripe_payment_url:
+        stripe_note = (
+            '<p class="artwork__payment-note">'
+            'Free UK postage, dispatched within 2-3 days. Secure payment via Stripe. '
+            'Full refund if not satisfied. Questions? '
+            f'<a href="mailto:{escape(AUTHOR_EMAIL)}">Email me</a>'
+            '</p>'
+        )
     facet_links: list[str] = []
     seen_facets: set[str] = set()
     for facet in [post.post_type, *post.media, *post.tags]:
@@ -1089,6 +1098,7 @@ def build_post_page(
           {edition_facts_html}
         </dl>
         {purchase_button}
+        {stripe_note}
         <ul class="artwork__tags">
           {tag_links}
         </ul>

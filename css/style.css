@@ -392,6 +392,18 @@ a:hover {
   transform: translateY(-1px);
 }
 
+.artwork__payment-note {
+  margin: -0.25rem 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.artwork__payment-note a {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
 .artwork__body, .page-content {
   grid-column: 1 / -1;
   max-width: 42rem;

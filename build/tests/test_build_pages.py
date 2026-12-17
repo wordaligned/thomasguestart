@@ -367,6 +367,7 @@ class BuildPagesTests(unittest.TestCase):
         self.assertIn('href="https://www.etsy.com/listing/123456789"', html)
         self.assertIn('target="_blank"', html)
         self.assertIn('artwork__etsy-button', html)
+        self.assertNotIn("Secure payment via Stripe", html)
 
     def test_post_detail_page_renders_stripe_button(self) -> None:
         post = build_script.Post(
@@ -390,6 +391,8 @@ class BuildPagesTests(unittest.TestCase):
 
         self.assertIn('href="https://buy.stripe.com/example"', html)
         self.assertIn('>Buy for £9, free UK postage</a>', html)
+        self.assertIn("Free UK postage, dispatched within 2-3 days. Secure payment via Stripe. Full refund if not satisfied. Questions?", html)
+        self.assertIn('href="mailto:thomas.guest@gmail.com">Email me</a>', html)
 
     def test_post_detail_page_renders_multiple_catalog_products(self) -> None:
         post = build_script.Post(

@@ -73,6 +73,16 @@
             "payment_link_url": "https://buy.stripe.com/8x26oGgBp8lS1hY1yAgIo0a"
         },
         {
+            "slug": "angel-fish-cards",
+            "name": "3 angel fish cards",
+            "description": "Set of 3 hand printed greetings cards featuring an angel fish. A6 folded size, blank inside for your message. Ink on card. Envelopes included.",
+            "price": "10",
+            "product_ID": "prod_VpKfFKxj5PGbId",
+            "price_ID": "price_1UnfznAUvPDqVOcj1jRLCJ59",
+            "payment_link_ID": "plink_1UnfznAUvPDqVOcjCwudlf52",
+            "payment_link_url": "https://buy.stripe.com/eVqdR884T9pWe4K4KMgIo0b"
+        },
+        {
             "slug": "canada-geese-tetrapak",
             "name": "Canada Geese print",
             "description": "Limited edition drypoint tetrapak print featuring Canada Geese at the Pub on the Pond. Black ink on white paper",
