@@ -392,6 +392,12 @@ a:hover {
   transform: translateY(-1px);
 }
 
+.artwork__etsy-button--sold {
+  display: inline-block;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
 .artwork__payment-note {
   margin: -0.25rem 0 1.25rem;
   color: var(--muted);

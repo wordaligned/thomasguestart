@@ -257,6 +257,25 @@ class BuildPagesTests(unittest.TestCase):
         self.assertEqual(post.stripe_button_label, "Buy for £9, free UK postage")
         self.assertEqual(post.purchase_label, "Buy for £9, free UK postage")
 
+    def test_parse_post_supports_sold_header(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            path = Path(tmp_dir) / "sold-post"
+            path.write_text(
+                "Title: Sold Example\n"
+                "Type: Cyanotype\n"
+                "Media: Cyanotype\n"
+                "Size: A4\n"
+                "Date: 2026\n"
+                "Tags: cyanotype\n"
+                "Sold: listing-id\n"
+                "-----\n\nBody",
+                encoding="utf-8",
+            )
+
+            post = build_script.parse_post(path)
+
+        self.assertTrue(post.sold_out)
+
     def test_pin_script_supports_listing_mode(self) -> None:
         with patch.object(pin_script, "read_config", return_value={"access_token": "secret"}), \
              patch.object(pin_script, "list_pins", return_value=[{"id": "abc", "title": "Example", "link": "https://thomasguest.art/posts/example"}]):
@@ -443,6 +462,30 @@ class BuildPagesTests(unittest.TestCase):
         self.assertIn("<dt>Edition</dt>", html)
         self.assertIn("<dd>8, 6 available</dd>", html)
         self.assertIn('>Buy Limited print · £40 · 6 available</a>', html)
+
+    def test_sold_post_shows_non_linked_sold_out_button(self) -> None:
+        post = build_script.Post(
+            slug="sold-example",
+            title="Sold Example",
+            post_type="Cyanotype",
+            media=["Cyanotype"],
+            size="A4",
+            date="2026",
+            tags=["cyanotype"],
+            pinned=None,
+            body_md="",
+            body_html="",
+            source_path=ROOT / "build" / "posts" / "sold-example",
+            content_hash="abc",
+            products=[{"name": "Example", "price": "40", "payment_link_url": "https://buy.stripe.com/sold"}],
+            sold_out=True,
+        )
+
+        html = build_script.build_post_page(post, [], pages=[], posts=[post])
+
+        self.assertIn('aria-disabled="true">Sold Out</span>', html)
+        self.assertNotIn('href="https://buy.stripe.com/sold"', html)
+        self.assertNotIn("Secure payment via Stripe", html)
 
     def test_source_posts_use_type_and_media_headers(self) -> None:
         post_paths = sorted((ROOT / "build" / "posts").iterdir())

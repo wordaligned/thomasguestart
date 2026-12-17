@@ -79,6 +79,7 @@ class Post:
     stripe_payment_url: str | None = None
     stripe_button_label: str | None = None
     products: list[dict] | None = None
+    sold_out: bool = False
 
     @property
     def etsy_url(self) -> str | None:
@@ -410,6 +411,8 @@ def parse_post(path: Path) -> Post:
     if not tags:
         raise ValueError(f"Post '{slug}' must include at least one tag")
 
+    sold_out = bool(header.get("sold", "").strip())
+
     etsy_listing_id = None
     if "etsy" in header:
         etsy_listing_id = header["etsy"].strip() or None
@@ -453,6 +456,7 @@ def parse_post(path: Path) -> Post:
         stripe_payment_url=stripe_payment_url,
         stripe_button_label=stripe_button_label,
         products=products_for_slug(slug),
+        sold_out=sold_out,
     )
 
 
@@ -1049,18 +1053,21 @@ def build_post_page(
             f'{escape(label)}</a></p>'
         )
 
-    if not purchase_buttons:
-        if post.purchase_url:
-            purchase_buttons.append(
-                f'<p class="artwork__etsy-wrap">'
-                f'<a class="artwork__etsy-button" href="{escape(post.purchase_url)}" rel="noopener noreferrer" target="_blank">'
-                f'{escape(post.purchase_label)}</a></p>'
-            )
+    if post.sold_out:
+        purchase_buttons = [
+            '<p class="artwork__etsy-wrap"><span class="artwork__etsy-button artwork__etsy-button--sold" aria-disabled="true">Sold Out</span></p>'
+        ]
+    elif not purchase_buttons and post.purchase_url:
+        purchase_buttons.append(
+            f'<p class="artwork__etsy-wrap">'
+            f'<a class="artwork__etsy-button" href="{escape(post.purchase_url)}" rel="noopener noreferrer" target="_blank">'
+            f'{escape(post.purchase_label)}</a></p>'
+        )
 
     purchase_button = "\n        ".join(purchase_buttons)
     edition_facts_html = "\n".join(dict.fromkeys(edition_facts))
     stripe_note = ""
-    if (products and purchase_buttons) or post.stripe_payment_url:
+    if not post.sold_out and ((products and purchase_buttons) or post.stripe_payment_url):
         stripe_note = (
             '<p class="artwork__payment-note">'
             'Free UK postage, dispatched within 2-3 days. Secure payment via Stripe. '
