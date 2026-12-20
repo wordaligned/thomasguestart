@@ -209,7 +209,6 @@
             "name": "Crane Fly",
             "description": "Crane Fly limited edition tetrapak print.",
             "edition": 6,
-            "available": 6,
             "variants": [
                 {
                     "label": "mounted",
@@ -230,6 +229,35 @@
                     "price_ID": "price_1Uor5hAUvPDqVOcjVedradMN",
                     "payment_link_ID": "plink_1Uor5hAUvPDqVOcj62HZtalb",
                     "payment_link_url": "https://buy.stripe.com/00w14m0Cr7hO2m22CEgIo0s"
+                }
+            ]
+        },
+        {
+            "slug": "crane-fly-tetrapak-ii",
+            "category": "tetrapak",
+            "name": "Crane Fly",
+            "description": "Crane Fly II limited edition tetrapak print.",
+            "edition": 4,
+            "variants": [
+                {
+                    "label": "mounted",
+                    "price": "15",
+                    "available": 2,
+                    "image": "crane-fly-tetrapak-ii-mounted",
+                    "product_ID": "prod_VqYVABk4Rd6sLb",
+                    "price_ID": "price_1UorOkAUvPDqVOcjFBghl3pD",
+                    "payment_link_ID": "plink_1UorOkAUvPDqVOcj2Z1BSZng",
+                    "payment_link_url": "https://buy.stripe.com/aFaaEWethcC8bWC5OQgIo0t"
+                },
+                {
+                    "label": "no mount",
+                    "price": "10",
+                    "available": 2,
+                    "image": "crane-fly-tetrapak-ii-unmounted",
+                    "product_ID": "prod_VqYV48tcLA1A8m",
+                    "price_ID": "price_1UorOlAUvPDqVOcjGrPlnlib",
+                    "payment_link_ID": "plink_1UorOmAUvPDqVOcjc7eKz77o",
+                    "payment_link_url": "https://buy.stripe.com/dRmaEW2Kz8lS5yea56gIo0u"
                 }
             ]
         }
