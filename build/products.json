@@ -124,6 +124,17 @@
             "payment_link_url": "https://buy.stripe.com/8x24gycl945CbWC2CEgIo0p"
         },
         {
+            "slug": "crab-and-seaweed-mandala",
+            "category": "repeat print",
+            "name": "Crab and Seaweed Mandala",
+            "description": "Crab and Seaweed mandala print. Black ink on hosho paper",
+            "price": "40",
+            "product_ID": "prod_VqXWv66Dc5Ben3",
+            "price_ID": "price_1UoqRHAUvPDqVOcjfFmdCjRh",
+            "payment_link_ID": "plink_1UoqRIAUvPDqVOcjEiz6D2zo",
+            "payment_link_url": "https://buy.stripe.com/9B67sKcl931yf8O1yAgIo0q"
+        },
+        {
             "slug": "komodo",
             "category": "woodcut",
             "name": "Komodo print",
