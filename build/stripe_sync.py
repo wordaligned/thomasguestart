@@ -27,8 +27,21 @@ Behaviour:
   * --collect-consent      -> promotional-email consent checkbox on the links
                               (created with it, or existing links updated)
 
+Variants (same print, different mount/paper/price):
+  * Give a product a "variants" list. Each variant needs a "label" and "price";
+    it inherits everything else from the parent (description, image, edition,
+    shipping, max_quantity) unless it overrides it. Each variant becomes its
+    own Stripe product named "<name> (<label>)" (or the variant's own "name"),
+    with its own price and Payment Link, because a link can only sell one price.
+  * "available" is per variant and is NOT inherited. Stripe can't share one
+    stock count across links, so a limited edition sold in several variants can
+    be oversold unless you split the stock by hand.
+  * IDs are written into each variant in the output file.
+
 Images:
-  * product["image"] if given, else images/<slug>-mobile.jpg
+  * product["image"] if given, else the slug. A bare name with no folder or
+    extension ("komodo-wenzhou-black") means images/<name>-mobile.jpg; a path
+    ("images/foo.jpg") is used as written.
   * The file must exist locally (checked before anything is sent to Stripe).
     Stripe needs a public URL, so the path is mapped onto --image-base-url
     (default https://thomasguest.art/images): "images/foo.jpg" ->
@@ -54,6 +67,7 @@ CURRENCY = "gbp"
 COUNTRIES = ["GB"]
 TAX_CODE = "txcd_99999999"  # "General - Tangible Goods"
 DEFAULT_MAX_QTY = 10  # max quantity a buyer can choose (editions default to 1)
+ID_KEYS = ("product_ID", "price_ID", "payment_link_ID", "payment_link_url")
 IMAGE_DIR = Path("images")
 DEFAULT_IMAGE_BASE_URL = "https://thomasguest.art/images"
 
@@ -80,9 +94,11 @@ def normalise_base(url):
 
 def resolve_image(p, base_url):
     """Return (local_path_or_None, public_url) for a product's image."""
-    img = p.get("image") or f"{IMAGE_DIR.as_posix()}/{p['slug']}-mobile.jpg"
+    img = p.get("image") or p["slug"]
     if img.startswith(("http://", "https://")):
         return None, img
+    if "/" not in img and "." not in img:  # bare name -> images/<name>-mobile.jpg
+        img = f"{IMAGE_DIR.as_posix()}/{img}-mobile.jpg"
     local = Path(img)
     rel = local.as_posix()
     prefix = IMAGE_DIR.as_posix() + "/"
@@ -124,6 +140,35 @@ def link_state(link):
 
 def label(p):
     return f"{p['slug']} / {p['name']}"
+
+
+def expand(products, only_slugs):
+    """Return a list of (working_dict, target_dict) pairs.
+
+    Plain products: both are the same dict. Variants: working_dict is the parent
+    merged with the variant; target_dict is the variant itself, which is where
+    the Stripe IDs get written back so they end up in the output file.
+    """
+    work = []
+    for parent in products:
+        if only_slugs and parent["slug"] not in only_slugs:
+            continue
+        variants = parent.get("variants")
+        if not variants:
+            work.append((parent, parent))
+            continue
+        skip = {"variants", "available", *ID_KEYS}
+        base = {k: v for k, v in parent.items() if k not in skip}
+        for v in variants:
+            if "label" not in v and "name" not in v:
+                sys.exit(f"{parent['slug']}: every variant needs a 'label'")
+            merged = {**base, **v}
+            if "name" not in v:
+                merged["name"] = f"{parent['name']} ({v['label']})"
+            if "price" not in merged:
+                sys.exit(f"{label(merged)}: missing price")
+            work.append((merged, v))
+    return work
 
 
 # ---------- products ----------
@@ -283,8 +328,8 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("slugs", nargs="*",
                     help="only process entries with these slugs (default: all)")
-    ap.add_argument("-i", "--input", default="build/products.json")
-    ap.add_argument("-o", "--output", default="build/products.out.json")
+    ap.add_argument("-i", "--input", default="products.json")
+    ap.add_argument("-o", "--output", default="products.out.json")
     ap.add_argument("--image-base-url", default=DEFAULT_IMAGE_BASE_URL,
                     help="public URL of your images folder "
                          f"(default: {DEFAULT_IMAGE_BASE_URL})")
@@ -318,7 +363,8 @@ def main():
     unknown = [s for s in args.slugs if s not in known_slugs]
     if unknown:
         sys.exit(f"Unknown slug(s): {', '.join(unknown)}")
-    selected = [p for p in products if not args.slugs or p["slug"] in args.slugs]
+    work = expand(products, args.slugs)
+    selected = [p for p, _ in work]
 
     # Validate everything locally before touching Stripe.
     shipping_names = {s["name"] for s in shipping}
@@ -338,7 +384,7 @@ def main():
 
     failed = []
     try:
-        for p in selected:
+        for p, target in work:
             print(f"{label(p)}:")
             try:
                 image_url = images[id(p)]
@@ -359,6 +405,11 @@ def main():
                           "promotional consent for your account; re-run without "
                           "--collect-consent.)")
                 failed.append(label(p))
+            finally:
+                if target is not p:  # copy IDs back into the variant
+                    for k in ID_KEYS:
+                        if k in p:
+                            target[k] = p[k]
     finally:
         # Always write what we have, even after a failure part-way through.
         with open(args.output, "w", encoding="utf-8") as f:

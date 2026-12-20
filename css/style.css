@@ -292,6 +292,13 @@ a:hover {
   padding: 0.75rem;
 }
 
+.artwork__media-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+}
+
 .artwork__media picture,
 .artwork__media img {
   width: 100%;
@@ -299,6 +306,14 @@ a:hover {
 
 .artwork__media img {
   margin: 0 auto;
+}
+
+.artwork__media figcaption {
+  padding-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .artwork__aside {
@@ -415,6 +430,48 @@ a:hover {
   max-width: 42rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--line);
+}
+
+.page-content.home-page {
+  max-width: 64rem;
+  margin-right: auto;
+  margin-left: auto;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.home-page h2 {
+  clear: both;
+  padding-top: 0.35rem;
+}
+
+.home-page__image {
+  width: min(29%, 17rem);
+  margin: 0.4rem 0 1.5rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 0.2rem 0.65rem rgba(61, 43, 31, 0.08);
+}
+
+.home-page__image--left {
+  float: left;
+  margin-right: 2rem;
+}
+
+.home-page__image--right {
+  float: right;
+  margin-left: 2rem;
+}
+
+.home-page__image img {
+  width: 100%;
+}
+
+.home-page::after {
+  display: block;
+  clear: both;
+  content: "";
 }
 
 .artwork__body h2,
@@ -611,6 +668,19 @@ a:hover {
 
   .artwork__body, .page-content {
     max-width: none;
+  }
+
+  .home-page__image {
+    float: none;
+    width: min(100%, 24rem);
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .home-page__image--left,
+  .home-page__image--right {
+    float: none;
+    margin-right: 0;
+    margin-left: 0;
   }
 
   .site-footer__inner {

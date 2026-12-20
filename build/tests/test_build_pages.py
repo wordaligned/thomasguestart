@@ -95,6 +95,47 @@ class BuildPagesTests(unittest.TestCase):
         self.assertIn('/about', html)
         self.assertIn('About', html)
 
+    def test_home_page_uses_markdown_source_and_keeps_shared_shell(self) -> None:
+        figure_slugs = [
+            "toad-and-dandelion-mandala",
+            "flock-of-seagulls",
+            "komodo",
+            "praying-mantis",
+            "seaweed-and-mermaids-purses-cyanotypes-2",
+            "lloyd-and-leo",
+        ]
+        posts = [
+            build_script.Post(
+                slug=slug,
+                title=slug.replace("-", " ").title(),
+                post_type="Print",
+                media=["Ink"],
+                size="A4",
+                date="2026",
+                tags=["print"],
+                pinned=None,
+                body_md="",
+                body_html="",
+                source_path=ROOT / "build" / "posts" / slug,
+                content_hash="abc",
+            )
+            for slug in figure_slugs
+        ]
+        html = build_script.build_index_page(posts, [], home=True, pages=[])
+
+        self.assertIn("Thank you for visiting my online studio", html)
+        self.assertIn("<h2>Repeat Prints</h2>", html)
+        self.assertIn('class="home-page__image home-page__image--left"', html)
+        self.assertIn('class="home-page__image home-page__image--right"', html)
+        self.assertIn('href="/posts/komodo"', html)
+        self.assertIn('src="/images/thumbnails/komodo.jpg"', html)
+        self.assertNotIn('class="thumb-grid"', html)
+        self.assertIn('class="site-header"', html)
+        self.assertIn('class="site-footer"', html)
+
+    def test_index_markdown_is_not_loaded_as_regular_page(self) -> None:
+        self.assertNotIn("index", [page.slug for page in build_script.load_pages()])
+
     def test_nav_items_include_post_types(self) -> None:
         html = build_script.nav_items([], "home", [], [
             build_script.Post(
@@ -440,6 +481,112 @@ class BuildPagesTests(unittest.TestCase):
         self.assertIn('href="https://buy.stripe.com/set4"', html)
         self.assertIn('>Buy Oxwich eel cards, set of 4 · £12</a>', html)
 
+    def test_catalog_variants_render_hero_figures_with_captions(self) -> None:
+        post = build_script.Post(
+            slug="komodo",
+            title="Komodo Woodcut",
+            post_type="Print",
+            media=["Woodcut"],
+            size="A3",
+            date="2026",
+            tags=["print"],
+            pinned=None,
+            body_md="",
+            body_html="",
+            source_path=ROOT / "build" / "posts" / "komodo",
+            content_hash="abc",
+            products=[{
+                "name": "Komodo print",
+                "edition": 25,
+                "variants": [
+                    {
+                        "label": "Kitakata paper, burnt umber ink",
+                        "image": "komodo-kitakata-burnt-umber",
+                        "price": "75",
+                        "available": 8,
+                        "product_ID": "prod-variant-a",
+                        "payment_link_url": "https://buy.stripe.com/variant-a",
+                    },
+                    {
+                        "label": "Wenzhou paper, black ink",
+                        "image": "komodo-wenzhou-black",
+                        "price": "75",
+                        "available": 5,
+                        "product_ID": "prod-variant-b",
+                        "payment_link_url": "https://buy.stripe.com/variant-b",
+                    },
+                ],
+            }],
+        )
+
+        html = build_script.build_post_page(post, [], pages=[], posts=[post])
+
+        self.assertIn('class="artwork__media-gallery"', html)
+        self.assertIn('src="/images/komodo-kitakata-burnt-umber.jpg"', html)
+        self.assertIn("Komodo print, Kitakata paper, burnt umber ink", html)
+        self.assertIn('src="/images/komodo-wenzhou-black.jpg"', html)
+        self.assertIn("Komodo print, Wenzhou paper, black ink", html)
+        self.assertIn('href="https://buy.stripe.com/variant-a"', html)
+        self.assertIn('>Buy Komodo print, Kitakata paper, burnt umber ink · £75</a>', html)
+        self.assertIn('href="https://buy.stripe.com/variant-b"', html)
+        self.assertIn('>Buy Komodo print, Wenzhou paper, black ink · £75</a>', html)
+        self.assertIn("<dd>25, 13 available</dd>", html)
+        self.assertEqual(html.count("<dt>Edition</dt>"), 1)
+
+    def test_single_catalog_product_renders_named_hero_figure(self) -> None:
+        post = build_script.Post(
+            slug="angel-fish-cards",
+            title="Angel fish cards",
+            post_type="Cards",
+            media=["Card"],
+            size="A6",
+            date="2026",
+            tags=["cards"],
+            pinned=None,
+            body_md="",
+            body_html="",
+            source_path=ROOT / "build" / "posts" / "angel-fish-cards",
+            content_hash="abc",
+            products=[{"name": "3 angel fish cards"}],
+        )
+
+        html = build_script.build_post_page(post, [], pages=[], posts=[post])
+
+        self.assertIn('<figure class="artwork__media">', html)
+        self.assertIn('src="/images/angel-fish-cards.jpg"', html)
+        self.assertIn("<figcaption>3 angel fish cards</figcaption>", html)
+
+    def test_uncatalogued_post_keeps_legacy_hero_image(self) -> None:
+        post = build_script.Post(
+            slug="legacy-post",
+            title="Legacy Post",
+            post_type="Print",
+            media=["Ink"],
+            size="A4",
+            date="2026",
+            tags=["print"],
+            pinned=None,
+            body_md="",
+            body_html="",
+            source_path=ROOT / "build" / "posts" / "legacy-post",
+            content_hash="abc",
+        )
+
+        html = build_script.build_post_page(post, [], pages=[], posts=[post])
+
+        self.assertIn('src="/images/legacy-post.jpg"', html)
+        self.assertNotIn("<figcaption>", html)
+
+    def test_products_for_slug_includes_products_without_payment_link(self) -> None:
+        with patch.object(
+            build_script,
+            "read_json",
+            return_value={"products": [{"slug": "komodo", "name": "Komodo print", "variants": []}]},
+        ):
+            products = build_script.products_for_slug("komodo")
+
+        self.assertEqual(len(products), 1)
+
     def test_post_detail_page_renders_catalog_edition_availability(self) -> None:
         post = build_script.Post(
             slug="edition-example",
@@ -461,7 +608,7 @@ class BuildPagesTests(unittest.TestCase):
 
         self.assertIn("<dt>Edition</dt>", html)
         self.assertIn("<dd>8, 6 available</dd>", html)
-        self.assertIn('>Buy Limited print · £40 · 6 available</a>', html)
+        self.assertIn('>Buy Limited print · £40</a>', html)
 
     def test_sold_post_shows_non_linked_sold_out_button(self) -> None:
         post = build_script.Post(

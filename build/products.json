@@ -12,78 +12,96 @@
     "products": [
         {
             "slug": "seagull-cards",
-            "product_ID": "prod_VodQqO1noq3dz5",
-            "name": "2 Seagull cards",
-            "description": "Set of 2 hand printed greetings cards, featuring seagulls squabbling over crabs and ice creams. Black, red and brown ink on white card. A5 folded size, blank inside for your message. Envelopes included.",
-            "price": "10",
-            "price_ID": "price_1Un26cAUvPDqVOcjfwAPF5dB",
-            "payment_link_ID": "plink_1UnFfCAUvPDqVOcjRjIySclp",
-            "payment_link_url": "https://buy.stripe.com/fZu28q84T31yaSydhigIo03"
-        },
-        {
-            "slug": "seagull-cards",
-            "name": "4 Seagull cards",
-            "description": "Set of 4 hand printed greetings cards, featuring seagulls squabbling over crabs and ice creams. Black, red and brown ink on white card. A5 folded size, blank inside for your message. Envelopes included.",
-            "price": "16",
-            "image": "images/seagull-cards-set-of-4-mobile.jpg",
-            "product_ID": "prod_Vov7fEr2eKV9CI",
-            "price_ID": "price_1UnHHOAUvPDqVOcjspGPKRcS",
-            "payment_link_ID": "plink_1UnHHPAUvPDqVOcjM3FuWLJO",
-            "payment_link_url": "https://buy.stripe.com/bJedR870P0Tq2m23GIgIo08"
-        },
-        {
-            "slug": "oxwich-eel-cards",
-            "name": "2 Eel cards",
-            "description": "Set of 2 hand printed greetings cards featuring coiled conger eels. A6 folded size, blank inside for your message. Black and red ink on white card. Envelopes included.",
-            "price": "7",
-            "product_ID": "prod_VotSS0oCAwCHxM",
-            "price_ID": "price_1UnFfCAUvPDqVOcjsyOlsTvv",
-            "payment_link_ID": "plink_1UnFfDAUvPDqVOcjX18hjqjE",
-            "payment_link_url": "https://buy.stripe.com/3cIeVccl931y7Gm5OQgIo04"
+            "category": "cards",
+            "name": "Seagull cards",
+            "description": "Set of hand printed greetings cards, featuring seagulls squabbling over crabs and ice creams. Black, red and brown ink on white card. A5 folded size, blank inside for your message. Envelopes included.",
+            "variants": [
+                {
+                    "label": "Set of 2",
+                    "price": "10",
+                    "image": "seagull-cards-set-of-2",
+                    "product_ID": "prod_VqRFxgQpRUV5sS",
+                    "price_ID": "price_1UokMkAUvPDqVOcjgNaNTAAH",
+                    "payment_link_ID": "plink_1UokMkAUvPDqVOcjHbdxxMJN",
+                    "payment_link_url": "https://buy.stripe.com/eVq5kC98X9pWf8O2CEgIo0c"
+                },
+                {
+                    "label": "Set of 4",
+                    "price": "16",
+                    "image": "seagull-cards-set-of-4",
+                    "product_ID": "prod_VqRFbk4NFxipzM",
+                    "price_ID": "price_1UokMlAUvPDqVOcjZd2CYpb9",
+                    "payment_link_ID": "plink_1UokMmAUvPDqVOcjZji9N34D",
+                    "payment_link_url": "https://buy.stripe.com/7sY14mgBp8lS7Gm2CEgIo0d"
+                }
+            ]
         },
         {
             "slug": "oxwich-eel-cards",
-            "name": "4 Eel cards",
-            "description": "Set of 4 hand printed greetings cards featuring coiled conger eels. A6 folded size, blank inside for your message. Black and red ink on white card. Envelopes included.",
-            "image": "images/oxwich-eel-cards-set-of-4-mobile.jpg",
-            "price": "12",
-            "product_ID": "prod_VouT4VXbxfaqoG",
-            "price_ID": "price_1UnGe8AUvPDqVOcj5bBiNe6A",
-            "payment_link_ID": "plink_1UnGe8AUvPDqVOcjms2Fah4Y",
-            "payment_link_url": "https://buy.stripe.com/00w8wOdpddGcd0G912gIo07"
+            "category": "cards",
+            "name": "Eel cards",
+            "description": "Set of hand printed greetings cards featuring coiled conger eels. A6 folded size, blank inside for your message. Black and red ink on white card. Envelopes included.",
+            "variants": [
+                {
+                    "label": "Set of 2",
+                    "price": "7",
+                    "image": "oxwich-eel-cards-set-of-2",
+                    "product_ID": "prod_VqRFILVhT7D3DI",
+                    "price_ID": "price_1UokMnAUvPDqVOcjKPdgJl0f",
+                    "payment_link_ID": "plink_1UokMnAUvPDqVOcja5ml9Yr7",
+                    "payment_link_url": "https://buy.stripe.com/8x2fZg70P0Tqf8O2CEgIo0e"
+                },
+                {
+                    "label": "Set of 4",
+                    "price": "12",
+                    "image": "oxwich-eel-cards-set-of-4",
+                    "product_ID": "prod_VqRFVMFJO0TmZv",
+                    "price_ID": "price_1UokMoAUvPDqVOcjlzV8Cm6E",
+                    "payment_link_ID": "plink_1UokMoAUvPDqVOcjP9paeevK",
+                    "payment_link_url": "https://buy.stripe.com/6oU8wOad159GgcSdhigIo0f"
+                }
+            ]
         },
         {
             "slug": "cricket-cards",
-            "name": "2 cricket cards",
-            "description": "Set of 2 hand printed greetings cards featuring a cricket and a katydid. A6 folded size, blank inside for your message. Ink on hand-torn kitakata. Envelopes included.",
-            "price": "8",
-            "product_ID": "prod_VpFkchUxYS4s9E",
-            "price_ID": "price_1UnbEfAUvPDqVOcjFPw574L9",
-            "payment_link_ID": "plink_1UnbEgAUvPDqVOcjtkAyms2I",
-            "payment_link_url": "https://buy.stripe.com/8x24gyfxl59G5yeelmgIo09"
-        },
-        {
-            "slug": "cricket-cards",
-            "name": "4 cricket cards",
-            "description": "Set of 4 hand printed greetings cards featuring a cricket and a katydid. A6 folded size, blank inside for your message. Ink on hand-torn kitakata. Envelopes included.",
-            "price": "15",
-            "product_ID": "prod_VpFkQdU1Nmx4XF",
-            "price_ID": "price_1UnbEgAUvPDqVOcjfLyLKM6U",
-            "payment_link_ID": "plink_1UnbEhAUvPDqVOcjdkMXqkPj",
-            "payment_link_url": "https://buy.stripe.com/8x26oGgBp8lS1hY1yAgIo0a"
+            "category": "cards",
+            "name": "Cricket cards",
+            "description": "Set of hand printed greetings cards featuring a cricket and a katydid. A6 folded size, blank inside for your message. Ink on hand-torn kitakata. Envelopes included.",
+            "variants": [
+                {
+                    "label": "Set of 2",
+                    "price": "8",
+                    "image": "cricket-cards-set-of-2",
+                    "product_ID": "prod_VqRFgPd7nwRbjF",
+                    "price_ID": "price_1UokMpAUvPDqVOcjerj3OmQw",
+                    "payment_link_ID": "plink_1UokMqAUvPDqVOcj7k5aLftP",
+                    "payment_link_url": "https://buy.stripe.com/6oUbJ03ODgSod0GfpqgIo0g"
+                },
+                {
+                    "label": "Set of 4",
+                    "price": "15",
+                    "image": "cricket-cards-set-of-4",
+                    "product_ID": "prod_VqRFXJc0XpSggn",
+                    "price_ID": "price_1UokMrAUvPDqVOcj7ODGRkoV",
+                    "payment_link_ID": "plink_1UokMrAUvPDqVOcj4QOhyAcD",
+                    "payment_link_url": "https://buy.stripe.com/bJedR8eth8lSaSycdegIo0h"
+                }
+            ]
         },
         {
             "slug": "angel-fish-cards",
+            "category": "cards",
             "name": "3 angel fish cards",
             "description": "Set of 3 hand printed greetings cards featuring an angel fish. A6 folded size, blank inside for your message. Ink on card. Envelopes included.",
             "price": "10",
             "product_ID": "prod_VpKfFKxj5PGbId",
             "price_ID": "price_1UnfznAUvPDqVOcj1jRLCJ59",
-            "payment_link_ID": "plink_1UnfznAUvPDqVOcjCwudlf52",
-            "payment_link_url": "https://buy.stripe.com/eVqdR884T9pWe4K4KMgIo0b"
+            "payment_link_ID": "plink_1UokMtAUvPDqVOcjZsAIu24x",
+            "payment_link_url": "https://buy.stripe.com/28E14m70P9pW4ua912gIo0i"
         },
         {
             "slug": "canada-geese-tetrapak",
+            "category": "tetrapak",
             "name": "Canada Geese print",
             "description": "Limited edition drypoint tetrapak print featuring Canada Geese at the Pub on the Pond. Black ink on white paper",
             "price": "40",
@@ -91,8 +109,77 @@
             "available": 6,
             "product_ID": "prod_VotSTmdUEMnqDB",
             "price_ID": "price_1UnFfEAUvPDqVOcjAbg5Mebg",
-            "payment_link_ID": "plink_1UnFfFAUvPDqVOcju693KXTa",
-            "payment_link_url": "https://buy.stripe.com/4gMcN4fxldGc3q6b9agIo05"
+            "payment_link_ID": "plink_1UokMuAUvPDqVOcj5dyJgzfz",
+            "payment_link_url": "https://buy.stripe.com/dRm8wOgBp1Xu5yeb9agIo0j"
+        },
+        {
+            "slug": "komodo",
+            "category": "woodcut",
+            "name": "Komodo print",
+            "description": "Komodo dragon and buffalo limited edition A3 woodcut print.",
+            "price": "75",
+            "edition": 25,
+            "variants": [
+                {
+                    "label": "Kitakata paper, burnt umber ink",
+                    "price": "75",
+                    "available": 8,
+                    "image": "komodo-kitakata-burnt-umber",
+                    "product_ID": "prod_VqRFatlQnhcQYJ",
+                    "price_ID": "price_1UokMuAUvPDqVOcjCsfsaZAA",
+                    "payment_link_ID": "plink_1UokMvAUvPDqVOcj5DE0JuOU",
+                    "payment_link_url": "https://buy.stripe.com/5kQ28q1Gv8lS8Kq6SUgIo0k"
+                },
+                {
+                    "label": "Kitakata paper, black ink",
+                    "price": "75",
+                    "available": 8,
+                    "image": "komodo-kitakata-black",
+                    "product_ID": "prod_VqRFmBydKAc8Vf",
+                    "price_ID": "price_1UokMwAUvPDqVOcjiHSqIVgV",
+                    "payment_link_ID": "plink_1UokMwAUvPDqVOcj55FjoEZ5",
+                    "payment_link_url": "https://buy.stripe.com/fZu14m0Crau0e4K6SUgIo0l"
+                },
+                {
+                    "label": "Wenzhou paper, black ink",
+                    "price": "75",
+                    "available": 8,
+                    "image": "komodo-wenzhou-black",
+                    "product_ID": "prod_VqRF53fIodUonr",
+                    "price_ID": "price_1UokMxAUvPDqVOcjpo9bPmmw",
+                    "payment_link_ID": "plink_1UokMyAUvPDqVOcj78P8xt2V",
+                    "payment_link_url": "https://buy.stripe.com/bJe3cu0Crau09Ou6SUgIo0m"
+                }
+            ]
+        },
+        {
+            "slug": "flock-of-seagulls",
+            "category": "repeat print",
+            "name": "Flock of Seagulls",
+            "description": "Flock of 30 seagulls limited edition A2 linocut print.",
+            "edition": 20,
+            "variants": [
+                {
+                    "label": "Hosho paper",
+                    "price": "100",
+                    "available": 10,
+                    "image": "flock-of-seagulls-hosho",
+                    "product_ID": "prod_VqRF6594vp6hIM",
+                    "price_ID": "price_1UokMyAUvPDqVOcjS8YchPqp",
+                    "payment_link_ID": "plink_1UokMzAUvPDqVOcjWLpZFJo3",
+                    "payment_link_url": "https://buy.stripe.com/cNi28q98X7hO2m2gtugIo0n"
+                },
+                {
+                    "label": "Wenzhou paper",
+                    "price": "100",
+                    "available": 9,
+                    "image": "flock-of-seagulls-wenzhou",
+                    "product_ID": "prod_VqRFsLkTqWmoMl",
+                    "price_ID": "price_1UokN0AUvPDqVOcj0MFht2To",
+                    "payment_link_ID": "plink_1UokN0AUvPDqVOcjlVfmEnee",
+                    "payment_link_url": "https://buy.stripe.com/cNi4gy1Gv1Xu3q6gtugIo0o"
+                }
+            ]
         }
     ]
 }

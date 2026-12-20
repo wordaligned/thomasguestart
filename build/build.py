@@ -50,6 +50,11 @@ PROSE_IMG_RE = re.compile(r'<img([^>]*?\s)src="/images/([^"]+)"([^>]*)>', re.IGN
 VIDEO_MACRO_RE = re.compile(r"\[\[VIDEO\]\]")
 YOUTUBE_MACRO_RE = re.compile(r"\[\[YOUTUBE\s+(https?://[^\s\]]+)\]\]")
 STRIPE_HEADER_RE = re.compile(r'^([^\s]+)(?:\s+"([^"]*)")?$')
+HOME_IMAGE_PARAGRAPH_RE = re.compile(r"<p>(<img\b[^>]*>)</p>", re.IGNORECASE)
+HOME_IMAGE_SOURCE_RE = re.compile(
+    r"(?m)^\s*(?:\[\[FIGURE\s+([^\]\s]+)\s*\]\]|!\[([^\]]*)\]\((?:/)?images/thumbnails/([^)]+)\))\s*$",
+    re.IGNORECASE,
+)
 
 THUMB_MAX = 420
 DETAIL_MAX = 1400
@@ -141,8 +146,15 @@ def products_for_slug(slug: str) -> list[dict]:
         product
         for product in catalog.get("products", [])
         if product.get("slug") == slug
-        and product.get("payment_link_url")
     ]
+
+
+def product_image_filename(image: str | None, fallback_slug: str) -> str:
+    image_name = (image or fallback_slug).strip()
+    image_path = Path(image_name)
+    if not image_path.suffix:
+        image_name = f"{image_name}.jpg"
+    return Path(image_name).name
 
 
 def content_hash(text: str) -> str:
@@ -358,6 +370,8 @@ def load_pages() -> list[Page]:
             continue
         if not SLUG_RE.fullmatch(path.name):
             log.debug("Skipping non-page file %s", path.name)
+            continue
+        if path.name == "index":
             continue
         pages.append(parse_page(path))
     return pages
@@ -673,6 +687,14 @@ def build_post_images(post: Post) -> None:
         if image_name != f"{post.slug}.jpg":
             deploy_image_variants(image_name, target_ratio=hero_ratio)
 
+    for product in post.products or []:
+        variants = product.get("variants")
+        image_specs = variants if isinstance(variants, list) and variants else [product]
+        for image_spec in image_specs:
+            image_name = product_image_filename(image_spec.get("image"), post.slug)
+            if image_name != f"{post.slug}.jpg":
+                deploy_image_variants(image_name, target_ratio=hero_ratio)
+
 
 def build_page_images(page: Page) -> None:
     for image_name in extract_markdown_images(page.body_md):
@@ -972,6 +994,48 @@ def build_index_page(
     description = "Selected artwork by Thomas Guest." if home else "Artwork archive by Thomas Guest."
     heading = "" if home else '<h1 class="page-title">All work</h1>\n'
     body = f"{heading}{thumbnail_grid(ordered)}"
+    home_markdown_path = PAGES_DIR / "index"
+    if home and home_markdown_path.is_file():
+        home_markdown = transform_text(read_text(home_markdown_path), "home page body")
+        posts_by_slug = {post.slug: post for post in posts}
+        image_index = 0
+
+        def render_home_figure(match: re.Match[str]) -> str:
+            nonlocal image_index
+            requested_slug = match.group(1) or match.group(3)
+            figure_slug = Path(requested_slug).stem
+            post = posts_by_slug.get(figure_slug)
+            if post is None:
+                raise ValueError(
+                    f"Home page FIGURE directive references unknown post '{requested_slug}'"
+                )
+            side = "right" if image_index % 2 else "left"
+            image_index += 1
+            href = site_href(f"/posts/{post.slug}")
+            thumb = site_href(f"/images/thumbnails/{post.slug}.jpg")
+            alt = (match.group(2) or post.title).strip()
+            return (
+                f'<figure class="home-page__image home-page__image--{side}">'
+                f'<a href="{href}"><img src="{thumb}" alt="{escape(alt)}" '
+                f'loading="lazy" width="{THUMB_MAX}" height="{THUMB_MAX}"></a>'
+                f'</figure>'
+            )
+
+        home_markdown = HOME_IMAGE_SOURCE_RE.sub(render_home_figure, home_markdown)
+        home_html = markdown.markdown(
+            home_markdown,
+            extensions=["extra", "smarty"],
+            output_format="html5",
+        )
+
+        def mark_home_image(match: re.Match[str]) -> str:
+            nonlocal image_index
+            side = "right" if image_index % 2 else "left"
+            image_index += 1
+            return f'<figure class="home-page__image home-page__image--{side}">{match.group(1)}</figure>'
+
+        home_html = HOME_IMAGE_PARAGRAPH_RE.sub(mark_home_image, home_html)
+        body = f'<div class="page-content prose home-page">\n{embed_youtube_macros(home_html)}\n</div>'
     canonical_path = "/"
     canonical = canonical_url(canonical_path)
     return page_shell(
@@ -1025,33 +1089,80 @@ def build_post_page(
 ) -> str:
     image = site_href(f"/images/{post.slug}.jpg")
     image_mobile = site_href(f"/images/{post.slug}-mobile.jpg")
+    product_figures: list[str] = []
+    for product in post.products or []:
+        name = str(product.get("name", "")).strip()
+        variants = product.get("variants")
+        image_specs = variants if isinstance(variants, list) and variants else [product]
+        for image_spec in image_specs:
+            image_filename = product_image_filename(image_spec.get("image"), post.slug)
+            image_url = site_href(f"/images/{image_filename}")
+            mobile_filename = f"{Path(image_filename).stem}-mobile{Path(image_filename).suffix}"
+            mobile_url = site_href(f"/images/{mobile_filename}")
+            label = str(image_spec.get("label", "")).strip()
+            caption = f"{name}, {label}" if label else name
+            product_figures.append(
+                f'<figure class="artwork__media">'
+                f'<picture><source media="(max-width: 768px)" srcset="{mobile_url}">'
+                f'<img src="{image_url}" alt="{escape(caption)}" width="{DETAIL_MAX}" height="{DETAIL_MAX}"></picture>'
+                f'<figcaption>{escape(caption)}</figcaption>'
+                f'</figure>'
+            )
+    if len(product_figures) > 1:
+        hero_media = f'<div class="artwork__media-gallery">{"".join(product_figures)}</div>'
+    elif product_figures:
+        hero_media = product_figures[0]
+    else:
+        hero_media = (
+            f'<figure class="artwork__media"><picture>'
+            f'<source media="(max-width: 768px)" srcset="{image_mobile}">'
+            f'<img src="{image}" alt="{escape(post.title)}" width="{DETAIL_MAX}" height="{DETAIL_MAX}">'
+            f'</picture></figure>'
+        )
     purchase_buttons: list[str] = []
     edition_facts: list[str] = []
     products = post.products or []
 
     for product in products:
         name = str(product.get("name", "")).strip()
-        price = str(product.get("price", "")).strip()
-        payment_url = str(product.get("payment_link_url", "")).strip()
-        if not name or not price or not payment_url:
-            continue
-
+        variants = product.get("variants")
+        purchase_options = variants if isinstance(variants, list) and variants else [product]
         edition = product.get("edition")
-        available = product.get("available")
-        if edition is not None and available is not None:
+        if edition is None:
+            edition = next(
+                (option.get("edition") for option in purchase_options if option.get("edition") is not None),
+                None,
+            )
+        availability_options = variants if isinstance(variants, list) and variants else [product]
+        available_values = [
+            int(option["available"])
+            for option in availability_options
+            if option.get("available") is not None
+        ]
+        total_available = sum(available_values) if available_values else None
+        if edition is not None:
+            available_label = str(total_available) if total_available is not None else "0"
             edition_facts.append(
                 f"          <dt>Edition</dt>\n"
-                f"          <dd>{escape(str(edition))}, {escape(str(available))} available</dd>"
+                f"          <dd>{escape(str(edition))}, {escape(available_label)} available</dd>"
             )
-            label = f"Buy {name} · £{price} · {available} available"
-        else:
-            label = f"Buy {name} · £{price}"
 
-        purchase_buttons.append(
-            f'<p class="artwork__etsy-wrap">'
-            f'<a class="artwork__etsy-button" href="{escape(payment_url)}" rel="noopener noreferrer" target="_blank">'
-            f'{escape(label)}</a></p>'
-        )
+        for option in purchase_options:
+            product_id = option.get("product_ID") or product.get("product_ID")
+            price = str(option.get("price", product.get("price", ""))).strip()
+            payment_url = str(option.get("payment_link_url", product.get("payment_link_url", ""))).strip()
+            if not name or not price or not payment_url or (variants and not product_id):
+                continue
+
+            variant_label = str(option.get("label", "")).strip()
+            button_name = f"{name}, {variant_label}" if variant_label else name
+            label = f"Buy {button_name} · £{price}"
+
+            purchase_buttons.append(
+                f'<p class="artwork__etsy-wrap">'
+                f'<a class="artwork__etsy-button" href="{escape(payment_url)}" rel="noopener noreferrer" target="_blank">'
+                f'{escape(label)}</a></p>'
+            )
 
     if post.sold_out:
         purchase_buttons = [
@@ -1085,12 +1196,7 @@ def build_post_page(
         facet_links.append(f'<li><a href="{site_href(f"/tags/{quote(key)}")}">{escape(format_tag_label(facet))}</a></li>')
     tag_links = "\n          ".join(facet_links)
     body = f"""    <article class="artwork">
-      <figure class="artwork__media">
-        <picture>
-          <source media="(max-width: 768px)" srcset="{image_mobile}">
-          <img src="{image}" alt="{escape(post.title)}" width="{DETAIL_MAX}" height="{DETAIL_MAX}">
-        </picture>
-      </figure>
+            {hero_media}
       <aside class="artwork__aside">
         <h1 class="artwork__title">{escape(post.title)}</h1>
         <dl class="artwork__facts">

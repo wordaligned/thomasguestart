@@ -156,6 +156,8 @@ def choose_board_id(cfg: Dict[str, str], post_type: str, tags: List[str]) -> Opt
             return find(["board_tetrapak", "tetrapak_board", "Tetrapak and Intaglio Prints", "tetrapak"]) 
         if any(t in ("woodcut", "linocut") for t in tags_l):
             return find(["board_linocut", "linocut_board", "Linocut and Woodcut relief prints", "linocut", "woodcut"]) 
+    if t == "cards":
+        return find(["board_linocut", "linocut_board", "Linocut and Woodcut relief prints", "linocut", "woodcut"])
     return None
 
 
@@ -204,7 +206,7 @@ def truncate_pin_description(description: str, limit: int = MAX_PIN_DESCRIPTION_
 def build_pin_description(post_title: str, media: List[str], size: str, body_md: str, etsy_listing_id: Optional[str] = None) -> str:
     media_text = ", ".join(media) if media else "Unknown"
     size_text = size.strip() if size else "Unknown"
-    sale_message = "This artwork is available for sale on Etsy." if etsy_listing_id else "This artwork is for sale."
+    sale_message = "This artwork is for sale."
     body_text = plain_text_from_markdown(body_md)
     studio_note = "Original artwork and prints by Thomas Guest."
 
