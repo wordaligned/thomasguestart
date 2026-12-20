@@ -316,6 +316,98 @@ a:hover {
   text-align: center;
 }
 
+.post-carousel {
+  width: 100%;
+  margin: 1.5rem 0;
+}
+
+.post-carousel__viewport {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.post-carousel__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.post-carousel__slide picture {
+  display: block;
+}
+
+.post-carousel__slide img {
+  width: 100%;
+  max-height: min(72vh, 48rem);
+  object-fit: contain;
+}
+
+.post-carousel__controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.post-carousel__arrow {
+  display: inline-grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.post-carousel__arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.post-carousel__status {
+  min-width: 6rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.post-carousel__dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.post-carousel__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  cursor: pointer;
+}
+
+.post-carousel__dot[aria-current="true"] {
+  background: var(--accent-strong);
+}
+
 .artwork__aside {
   padding-top: 0.25rem;
 }

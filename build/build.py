@@ -24,6 +24,7 @@ from spellchecker import SpellChecker
 BUILD_DIR = Path(__file__).resolve().parent
 ROOT = BUILD_DIR.parent
 POSTS_DIR = BUILD_DIR / "posts"
+CAROUSEL_DIR = POSTS_DIR / "carousel"
 IMAGES_DIR = ROOT / "images"
 PAGES_DIR = BUILD_DIR / "pages"
 STATIC_DIR = ROOT / "static"
@@ -48,6 +49,7 @@ WORD_RE = re.compile(r"[A-Za-z']+")
 INLINE_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(/images/([^)]+)\)")
 PROSE_IMG_RE = re.compile(r'<img([^>]*?\s)src="/images/([^"]+)"([^>]*)>', re.IGNORECASE)
 VIDEO_MACRO_RE = re.compile(r"\[\[VIDEO\]\]")
+CAROUSEL_MACRO_RE = re.compile(r"(?:<p>\s*)?\[\[CAROUSEL\]\](?:\s*</p>)?", re.IGNORECASE)
 YOUTUBE_MACRO_RE = re.compile(r"\[\[YOUTUBE\s+(https?://[^\s\]]+)\]\]")
 STRIPE_HEADER_RE = re.compile(r'^([^\s]+)(?:\s+"([^"]*)")?$')
 HOME_IMAGE_PARAGRAPH_RE = re.compile(r"<p>(<img\b[^>]*>)</p>", re.IGNORECASE)
@@ -209,6 +211,64 @@ def enhance_prose_images(body_html: str) -> str:
         )
 
     return PROSE_IMG_RE.sub(replace, body_html)
+
+
+def carousel_image_files(slug: str) -> list[Path]:
+    source_dir = CAROUSEL_DIR / slug
+    if not source_dir.is_dir():
+        return []
+    numbered_images = [
+        path for path in source_dir.iterdir()
+        if path.is_file() and re.fullmatch(r"\d+\.jpe?g", path.name, re.IGNORECASE)
+    ]
+    return sorted(numbered_images, key=lambda path: int(path.stem))
+
+
+def embed_carousel_macros(body_html: str, slug: str, title: str) -> str:
+    if not CAROUSEL_MACRO_RE.search(body_html):
+        return body_html
+
+    images = carousel_image_files(slug)
+    if not images:
+        raise FileNotFoundError(
+            f"Post '{slug}' uses [[CAROUSEL]] but has no numbered images in "
+            f"{CAROUSEL_DIR.name}/{slug}"
+        )
+
+    slides: list[str] = []
+    indicators: list[str] = []
+    total = len(images)
+    for index, source in enumerate(images):
+        number = index + 1
+        filename = f"{number}.jpg"
+        image_url = site_href(f"/images/carousel/{slug}/{filename}")
+        mobile_url = site_href(f"/images/carousel/{slug}/{number}-mobile.jpg")
+        slides.append(
+            f'<figure class="post-carousel__slide" role="group" '
+            f'aria-roledescription="slide" aria-label="{number} of {total}">'
+            f'<picture><source media="(max-width: 768px)" srcset="{mobile_url}">'
+            f'<img src="{image_url}" alt="{escape(title)} — slide {number} of {total}" '
+            f'loading="lazy"></picture></figure>'
+        )
+        current = ' aria-current="true"' if index == 0 else ""
+        indicators.append(
+            f'<button type="button" class="post-carousel__dot" data-carousel-dot="{index}" '
+            f'aria-label="Go to slide {number}"{current}></button>'
+        )
+
+    carousel = (
+        f'<section class="post-carousel" data-carousel aria-label="Images of {escape(title)}" '
+        f'aria-roledescription="carousel">'
+        f'<div class="post-carousel__viewport" data-carousel-viewport tabindex="0">'
+        f'{"".join(slides)}</div>'
+        f'<div class="post-carousel__controls">'
+        f'<button type="button" class="post-carousel__arrow" data-carousel-prev aria-label="Previous slide" disabled>‹</button>'
+        f'<span class="post-carousel__status" data-carousel-status aria-live="polite">Slide 1 of {total}</span>'
+        f'<button type="button" class="post-carousel__arrow" data-carousel-next aria-label="Next slide">›</button>'
+        f'</div><div class="post-carousel__dots" aria-label="Choose a slide">{"".join(indicators)}</div>'
+        f'</section>'
+    )
+    return CAROUSEL_MACRO_RE.sub(lambda _: carousel, body_html)
 
 
 def embed_video_macros(body_html: str, slug: str) -> str:
@@ -448,6 +508,7 @@ def parse_post(path: Path) -> Post:
     )
     body_html = enhance_prose_images(body_html)
     body_html = embed_video_macros(body_html, slug)
+    body_html = embed_carousel_macros(body_html, slug, header["title"])
     body_html = embed_youtube_macros(body_html)
 
     for image_name in extract_markdown_images(body_md):
@@ -686,6 +747,11 @@ def build_post_images(post: Post) -> None:
     for image_name in extract_markdown_images(post.body_md):
         if image_name != f"{post.slug}.jpg":
             deploy_image_variants(image_name, target_ratio=hero_ratio)
+
+    for slide_number, source in enumerate(carousel_image_files(post.slug), start=1):
+        destination_dir = ROOT / "images" / "carousel" / post.slug
+        resize_image(source, destination_dir / f"{slide_number}.jpg", DETAIL_MAX)
+        resize_image(source, destination_dir / f"{slide_number}-mobile.jpg", DETAIL_MOBILE_MAX)
 
     for product in post.products or []:
         variants = product.get("variants")

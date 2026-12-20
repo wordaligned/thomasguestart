@@ -113,6 +113,17 @@
             "payment_link_url": "https://buy.stripe.com/dRm8wOgBp1Xu5yeb9agIo0j"
         },
         {
+            "slug": "toad-and-dandelion-mandala",
+            "category": "repeat print",
+            "name": "Toad and Dandelion Mandala",
+            "description": "Toad and dandelion mandala print. Black ink on hosho paper",
+            "price": "75",
+            "product_ID": "prod_VqXGGE7ziWYmmv",
+            "price_ID": "price_1UoqBxAUvPDqVOcjzBxZ7IjL",
+            "payment_link_ID": "plink_1UoqByAUvPDqVOcj0JDaKZsB",
+            "payment_link_url": "https://buy.stripe.com/8x24gycl945CbWC2CEgIo0p"
+        },
+        {
             "slug": "komodo",
             "category": "woodcut",
             "name": "Komodo print",

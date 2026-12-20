@@ -317,6 +317,39 @@ class BuildPagesTests(unittest.TestCase):
 
         self.assertTrue(post.sold_out)
 
+    def test_carousel_macro_renders_numbered_responsive_slides(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            carousel_dir = Path(tmp_dir) / "carousel"
+            source_dir = carousel_dir / "example-post"
+            source_dir.mkdir(parents=True)
+            for number in (10, 2, 1):
+                (source_dir / f"{number}.jpg").touch()
+
+            with patch.object(build_script, "CAROUSEL_DIR", carousel_dir):
+                html = build_script.embed_carousel_macros(
+                    "<p>Before</p><p>[[CAROUSEL]]</p><p>After</p>",
+                    "example-post",
+                    "Example Post",
+                )
+
+        self.assertIn("post-carousel__viewport", html)
+        self.assertIn('src="/images/carousel/example-post/1.jpg"', html)
+        self.assertIn('src="/images/carousel/example-post/2.jpg"', html)
+        self.assertIn('src="/images/carousel/example-post/3.jpg"', html)
+        self.assertIn('srcset="/images/carousel/example-post/1-mobile.jpg"', html)
+        self.assertIn('data-carousel-prev', html)
+        self.assertIn('data-carousel-next', html)
+        self.assertIn('data-carousel-dot="2"', html)
+        self.assertIn("Slide 1 of 3", html)
+        self.assertLess(html.index("example-post/1.jpg"), html.index("example-post/2.jpg"))
+        self.assertLess(html.index("example-post/2.jpg"), html.index("example-post/3.jpg"))
+
+    def test_carousel_macro_requires_numbered_slides(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with patch.object(build_script, "CAROUSEL_DIR", Path(tmp_dir)):
+                with self.assertRaises(FileNotFoundError):
+                    build_script.embed_carousel_macros("<p>[[CAROUSEL]]</p>", "missing", "Missing")
+
     def test_pin_script_supports_listing_mode(self) -> None:
         with patch.object(pin_script, "read_config", return_value={"access_token": "secret"}), \
              patch.object(pin_script, "list_pins", return_value=[{"id": "abc", "title": "Example", "link": "https://thomasguest.art/posts/example"}]):
